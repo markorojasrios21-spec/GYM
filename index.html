@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entreno</title>
+  <meta name="description" content="App personal de entrenamiento — progresión, gráficas y nutrición">
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0B0B0C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Entreno">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+
+  <link rel="stylesheet" href="./styles.css?v=9">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l1.767-1.768a2 2 0 1 1 2.829 2.828z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+    </div>
+    <h1>ENTRENO</h1>
+    <button class="streak-flame t0" id="streakFlame" aria-label="Racha de entrenamiento">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+      <span id="streakCount">0</span>
+    </button>
+    <span class="header-date" id="headerDate"></span>
+  </header>
+
+  <main id="main">
+    <!-- ============ TAB: ENTRENO ============ -->
+    <section class="tab-panel active" id="panel-entreno">
+      <h2 class="section-title">Sesión de hoy</h2>
+      <div class="day-picker" id="dayPicker"></div>
+      <div id="workoutArea"></div>
+    </section>
+
+    <!-- ============ TAB: RUTINA ============ -->
+    <section class="tab-panel" id="panel-rutina">
+      <h2 class="section-title">Rutina · Upper/Lower 4 días</h2>
+      <div id="routineArea"></div>
+      <div class="card routine-notes">
+        <h3>Notas de la rutina</h3>
+        <ul>
+          <li><strong>Superseries</strong> (sin descanso entre los dos): en upper, curl + tríceps y laterales + face pull; en lower, abductor + gemelos y los dos de abs juntos.</li>
+          <li><strong>Descansos:</strong> 2–2,5 min en básicos <span class="prio-dot red"></span>; 60–90 s en el resto.</li>
+          <li>Si vas justo de tiempo, recorta primero los <span class="prio-dot green"></span>, <strong>nunca los <span class="prio-dot red"></span></strong>.</li>
+          <li>Llega a <strong>1–2 reps del fallo</strong> en cada serie.</li>
+          <li>Sesión objetivo: máximo <strong>1 h 30</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ TAB: PROGRESO ============ -->
+    <section class="tab-panel" id="panel-progreso">
+      <h2 class="section-title">Mapa muscular</h2>
+      <div class="card">
+        <p class="hint map-hint">Tu fuerza vs. la media mundial, ajustada a tu peso y edad. Se calcula sola con lo que registras. Toca un músculo para el detalle.</p>
+        <div class="body-maps" id="bodyMaps"></div>
+        <div class="map-legend">
+          <span class="legend-item"><i style="background:#E5484D"></i>Muy bajo</span>
+          <span class="legend-item"><i style="background:#D9A93B"></i>Bajo</span>
+          <span class="legend-item"><i style="background:#4CA86C"></i>En la media</span>
+          <span class="legend-item"><i style="background:#2EA8BF"></i>Encima</span>
+          <span class="legend-item"><i style="background:#8E5BD9"></i>Muy encima</span>
+          <span class="legend-item"><i style="background:#2A2A2E"></i>Sin datos</span>
+        </div>
+        <div id="muscleDetail" class="muscle-detail hidden"></div>
+      </div>
+
+      <h2 class="section-title">Progreso por ejercicio</h2>
+      <div class="card">
+        <select id="exerciseSelect" class="select" aria-label="Elegir ejercicio"></select>
+        <div class="metric-toggle" id="metricToggle">
+          <button class="metric-btn active" data-metric="peso">Peso</button>
+          <button class="metric-btn" data-metric="volumen">Volumen</button>
+        </div>
+        <canvas id="exerciseChart" height="220" role="img" aria-label="Gráfica de progreso del ejercicio"></canvas>
+        <p class="chart-empty hidden" id="exerciseChartEmpty">Aún no hay datos de este ejercicio. ¡Registra tu primera sesión!</p>
+      </div>
+
+      <h2 class="section-title">Peso corporal</h2>
+      <div class="card">
+        <canvas id="weightChart" height="200" role="img" aria-label="Gráfica de peso corporal"></canvas>
+        <p class="chart-empty hidden" id="weightChartEmpty">Registra tu peso en la pestaña Datos para ver la gráfica.</p>
+      </div>
+
+      <h2 class="section-title">Asistencia</h2>
+      <div class="card">
+        <div class="stats-row" id="attendanceStats"></div>
+        <div class="cal-header">
+          <button class="icon-btn" id="calPrev" aria-label="Mes anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span id="calTitle"></span>
+          <button class="icon-btn" id="calNext" aria-label="Mes siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="calendar" id="calendar"></div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: NUTRICIÓN ============ -->
+    <section class="tab-panel" id="panel-nutricion">
+      <h2 class="section-title">Objetivos diarios</h2>
+      <div class="nutri-grid">
+        <div class="card nutri-card glow">
+          <span class="nutri-value">2.650–2.700</span>
+          <span class="nutri-label">kcal/día · volumen limpio</span>
+        </div>
+        <div class="card nutri-card">
+          <span class="nutri-value">~140 g</span>
+          <span class="nutri-label">proteína/día</span>
+        </div>
+        <div class="card nutri-card">
+          <span class="nutri-value">2.350–2.450</span>
+          <span class="nutri-label">kcal mantenimiento (ref.)</span>
+        </div>
+      </div>
+
+      <h2 class="section-title">Regla de ajuste</h2>
+      <div class="card">
+        <p>Pésate <strong>1 vez/semana en ayunas</strong>. Si en un mes no subes <strong>0,25–0,5 kg</strong> → suma <strong>+150 kcal/día</strong>. Si subes más rápido, réstalas.</p>
+        <div class="weight-check" id="weightCheck"></div>
+      </div>
+
+      <h2 class="section-title">Fuentes de proteína</h2>
+      <div class="card">
+        <div class="food-chips">
+          <span class="chip">Pollo</span><span class="chip">Huevos</span><span class="chip">Atún</span>
+          <span class="chip">Ternera magra</span><span class="chip">Yogur griego / skyr</span><span class="chip">Leche</span>
+          <span class="chip">Legumbres</span><span class="chip">Avena</span><span class="chip">Arroz</span>
+          <span class="chip">Pasta</span><span class="chip">Patata</span><span class="chip">Frutos secos</span>
+          <span class="chip accent">Batido de proteína</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: DATOS ============ -->
+    <section class="tab-panel" id="panel-datos">
+      <h2 class="section-title">Peso corporal</h2>
+      <div class="card">
+        <div class="inline-form">
+          <input type="number" id="bwInput" class="input" inputmode="decimal" step="0.1" min="30" max="200" placeholder="65,0" aria-label="Peso corporal en kg">
+          <span class="unit">kg</span>
+          <button class="btn primary" id="bwSave">Guardar</button>
+        </div>
+        <div class="weight-check" id="weightCheck2"></div>
+        <ul class="bw-list" id="bwList"></ul>
+      </div>
+
+      <h2 class="section-title">Perfil y objetivo</h2>
+      <div class="card">
+        <div class="settings-row">
+          <label for="profileAge">Edad</label>
+          <input type="number" id="profileAge" class="input small" inputmode="numeric" min="13" max="90" step="1"> <span class="unit">años</span>
+        </div>
+        <div class="settings-row">
+          <label for="profileHeight">Altura</label>
+          <input type="number" id="profileHeight" class="input small" inputmode="numeric" min="120" max="220" step="1"> <span class="unit">cm</span>
+        </div>
+        <div class="settings-row">
+          <label for="weeklyGoal">Objetivo semanal</label>
+          <input type="number" id="weeklyGoal" class="input small" inputmode="numeric" min="1" max="7" step="1"> <span class="unit">días</span>
+        </div>
+        <p class="hint">El objetivo semanal alimenta la racha del fueguito y la edad/peso ajustan el mapa muscular.</p>
+      </div>
+
+      <h2 class="section-title">Cronómetro de descanso</h2>
+      <div class="card">
+        <div class="settings-row">
+          <label for="restBasic">Básicos <span class="prio-dot red"></span></label>
+          <input type="number" id="restBasic" class="input small" inputmode="numeric" min="15" max="600" step="15"> <span class="unit">s</span>
+        </div>
+        <div class="settings-row">
+          <label for="restIso">Aislamientos <span class="prio-dot green"></span></label>
+          <input type="number" id="restIso" class="input small" inputmode="numeric" min="15" max="600" step="15"> <span class="unit">s</span>
+        </div>
+        <p class="hint">El cronómetro arranca solo al marcar una serie como hecha.</p>
+      </div>
+
+      <h2 class="section-title">Copia de seguridad</h2>
+      <div class="card">
+        <p class="hint">Todos los datos viven solo en este dispositivo. Exporta una copia de vez en cuando.</p>
+        <div class="btn-row">
+          <button class="btn primary" id="exportBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Exportar JSON
+          </button>
+          <button class="btn" id="importBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Importar JSON
+          </button>
+          <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="Archivo de copia de seguridad">
+        </div>
+      </div>
+
+      <h2 class="section-title danger-title">Zona peligrosa</h2>
+      <div class="card danger">
+        <button class="btn danger-btn" id="resetBtn">Borrar todos los datos</button>
+      </div>
+
+      <p class="version-tag">Entreno v1 · datos 100% locales</p>
+    </section>
+  </main>
+
+  <!-- Cronómetro flotante -->
+  <div class="timer-sheet hidden" id="timerSheet" role="timer" aria-live="polite">
+    <svg class="timer-ring" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="ring-bg" cx="32" cy="32" r="28"/>
+      <circle class="ring-fg" cx="32" cy="32" r="28" id="timerRingFg"/>
+    </svg>
+    <div class="timer-info">
+      <span class="timer-label">Descanso</span>
+      <span class="timer-time" id="timerTime">0:00</span>
+    </div>
+    <button class="btn small" id="timerPlus">+30s</button>
+    <button class="icon-btn" id="timerStop" aria-label="Parar cronómetro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Tabs inferiores -->
+  <nav class="tabbar" aria-label="Navegación principal">
+    <button class="tab active" data-tab="entreno" aria-label="Entreno">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l1.767-1.768a2 2 0 1 1 2.829 2.828z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>
+      <span>Entreno</span>
+    </button>
+    <button class="tab" data-tab="rutina" aria-label="Rutina">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+      <span>Rutina</span>
+    </button>
+    <button class="tab" data-tab="progreso" aria-label="Progreso">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Progreso</span>
+    </button>
+    <button class="tab" data-tab="nutricion" aria-label="Nutrición">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>
+      <span>Nutrición</span>
+    </button>
+    <button class="tab" data-tab="datos" aria-label="Datos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+      <span>Datos</span>
+    </button>
+  </nav>
+
+  <script src="./app.js?v=9"></script>
+</body>
+</html>
